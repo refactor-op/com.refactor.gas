@@ -1,18 +1,16 @@
-﻿# Refactor.Gas
+# com.refactor.gas
 
-字节码栈机，将基础值与修饰符编译成指令流并解释执行，支持 Float/Double 精度。
+Unity 2021.3 C# package providing a deterministic stack-bytecode gameplay attribute formula engine with float and double formulas, composable modifier slots, cached attribute evaluation, and ArrayPool-backed builders.
 
----
+## Install
 
-相比直接硬编码或类似硬编码的委托，这套设计的核心收益是“灵活性/可组合性”：
+Add this Git URL in Unity Package Manager:
 
-- 公式结构可数据化
-- 同一套 Attribute + Slot 的机制可复用到大量属性与修饰符组合，避免散落的特化实现
-- 支持按需组合与热替换：只需替换公式与 slot 输入，无需替换调用点
+```text
+https://github.com/refactor-op/com.refactor.gas.git
+```
 
-## 使用
-
-### 构建公式
+## API
 
 ```csharp
 using var builder = Formulas.CreateFloat();
@@ -22,27 +20,28 @@ builder.Add();
 builder.LoadSlot(1);
 builder.Multiply();
 var formula = builder.Build();
+
+using var attribute = new Refactor.Gas.Attribute<FormulaFloat, float>(10f, formula);
+attribute.SetSlot(0, 1f);
+attribute.SetSlot(1, 2f);
+var value = attribute.Value;
 ```
 
-### Preset + Attribute
+| API | Contract |
+|---|---|
+| `Formulas.CreateFloat` / `CreateDouble` | Emit validated bytecode for base, slot, constant, add, subtract, multiply, and divide operations. |
+| `FormulaFloat` / `FormulaDouble` | Immutable executable formula with explicit slot count. |
+| `FormulaPresets` | Common `(Base + Slot0) * Slot1` and `((Base + Slot0) * Slot1 + Slot2) * Slot3` formulas. |
+| `Attribute<TFormula, TValue>` | Cached base-plus-modifier evaluation invalidated by base or slot mutation; dispose returns pooled storage. |
 
-```csharp
-var formula = FormulaPresets.Float.Wow();
+## Verification
 
-using var attr = new Attribute<FormulaFloat, float>(@base: 10f, formula: formula);
-attr.SetSlot(0, 1f);
-attr.SetSlot(1, 2f);
-attr.SetSlot(2, 3f);
-attr.SetSlot(3, 4f);
+The public formula and attribute contract has a headless process regression suite:
 
-var value = attr.Value;
+```text
+dotnet run --project verification~/headless/Headless.csproj
 ```
 
-## 基准测试
+## Host Requirements
 
-> 环境：Windows 11，.NET 8，BenchmarkDotNet v0.14.0  
-
-本仓库基准的典型结论（同一台机器、同一套实现的量级参考）：
-
-- 短公式：字节码解释执行与接口链同量级。
-- 长公式：字节码解释执行优于接口链。
+Requires Unity 2021.3 or newer for package use and .NET 8 SDK for the headless regression suite. The runtime assembly uses no UnityEngine API.

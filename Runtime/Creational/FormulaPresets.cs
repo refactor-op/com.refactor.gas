@@ -4,9 +4,6 @@ namespace Refactor.Gas
     {
         public static partial class Float
         {
-            /// <summary>
-            ///     (Base + Slot0) * Slot1.
-            /// </summary>
             public static FormulaFloat Default()
             {
                 using var builder = Formulas.CreateFloat();
@@ -18,9 +15,6 @@ namespace Refactor.Gas
                 return builder.Build();
             }
 
-            /// <summary>
-            ///     ((Base + Slot0) * Slot1 + Slot2) * Slot3.
-            /// </summary>
             public static FormulaFloat Wow()
             {
                 using var builder = Formulas.CreateFloat();
@@ -39,9 +33,6 @@ namespace Refactor.Gas
 
         public static partial class Double
         {
-            /// <summary>
-            ///     (Base + Slot0) * Slot1.
-            /// </summary>
             public static FormulaDouble Default()
             {
                 using var builder = Formulas.CreateDouble();
@@ -53,9 +44,6 @@ namespace Refactor.Gas
                 return builder.Build();
             }
 
-            /// <summary>
-            ///     ((Base + Slot0) * Slot1 + Slot2) * Slot3.
-            /// </summary>
             public static FormulaDouble Wow()
             {
                 using var builder = Formulas.CreateDouble();

@@ -1,22 +1,16 @@
+#nullable enable
 using System;
 using System.Buffers;
 
 namespace Refactor.Gas
 {
-    /// <summary>
-    ///     Attribute.
-    ///     <para>
-    ///         <b>Uses ArrayPool; must be disposed.</b>
-    ///     </para>
-    /// </summary>
     public class Attribute<TFormula, TValue> : IDisposable
         where TFormula : struct, IFormula<TValue>
         where TValue : struct
     {
         private readonly TFormula _formula;
         private TValue _base;
-        private TValue[] _slots;
-        
+        private TValue[]? _slots;
         private TValue _cached;
         private bool _dirty;
 
@@ -30,12 +24,14 @@ namespace Refactor.Gas
             _dirty  = true;
         }
 
+        private TValue[] Slots => _slots ?? throw new ObjectDisposedException(GetType().Name);
+
         public TValue Value
         {
             get
             {
                 if (!_dirty) return _cached;
-                _cached = _formula.Calculate(_base, _slots.AsSpan(0, _formula.SlotCount));
+                _cached = _formula.Calculate(_base, Slots.AsSpan(0, _formula.SlotCount));
                 _dirty  = false;
 
                 return _cached;
@@ -58,10 +54,10 @@ namespace Refactor.Gas
 
         public TValue this[int index]
         {
-            get => _slots[index];
+            get => Slots[index];
             set
             {
-                _slots[index] = value;
+                Slots[index] = value;
                 _dirty        = true;
             }
         }
@@ -74,7 +70,7 @@ namespace Refactor.Gas
         
         public void ClearSlots()
         {
-            Array.Clear(_slots, 0, _formula.SlotCount);
+            Array.Clear(Slots, 0, _formula.SlotCount);
             _dirty = true;
         }
         
@@ -82,8 +78,9 @@ namespace Refactor.Gas
 
         public void Dispose()
         {
-            if (_slots == null) return;
-            ArrayPool<TValue>.Shared.Return(_slots, clearArray: true);
+            var slots = _slots;
+            if (slots == null) return;
+            ArrayPool<TValue>.Shared.Return(slots, clearArray: true);
             _slots = null;
         }
     }
